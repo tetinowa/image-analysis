@@ -5,11 +5,12 @@ import { Textarea } from "@/components/ui/textarea";
 interface ContentSectionProps {
   icon: LucideIcon;
   title: string;
-  description: string;
-  placeholder: string;
+  description?: string;
+  placeholder?: string;
   buttonLabel?: string;
   onReset?: () => void;
   onSubmit?: () => void;
+  children?: React.ReactNode;
 }
 
 export function ContentSection({
@@ -20,6 +21,7 @@ export function ContentSection({
   buttonLabel = "Generate",
   onReset,
   onSubmit,
+  children,
 }: ContentSectionProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -43,13 +45,17 @@ export function ContentSection({
           {description}
         </p>
       </div>
-      <Textarea className="w-full h-60" placeholder={placeholder} />
-      <Button
-        className="text-[14px] text-white rounded-md px-4 py-2 flex gap-2 w-fit h-fit opacity-50 self-end"
-        onClick={onSubmit}
-      >
-        {buttonLabel}
-      </Button>
+      {children ?? (
+        <>
+          <Textarea className="w-full h-60" placeholder={placeholder} />
+          <Button
+            className="text-[14px] text-white rounded-md px-4 py-2 flex gap-2 w-fit h-fit opacity-50 self-end"
+            onClick={onSubmit}
+          >
+            {buttonLabel}
+          </Button>
+        </>
+      )}
     </div>
   );
 }
