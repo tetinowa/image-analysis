@@ -1,4 +1,4 @@
-import { LucideIcon, RotateCw } from "lucide-react";
+import { LucideIcon, RotateCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -10,6 +10,9 @@ interface ContentSectionProps {
   buttonLabel?: string;
   onReset?: () => void;
   onSubmit?: () => void;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  isLoading?: boolean;
   children?: React.ReactNode;
 }
 
@@ -21,6 +24,9 @@ export function ContentSection({
   buttonLabel = "Generate",
   onReset,
   onSubmit,
+  value,
+  onValueChange,
+  isLoading,
   children,
 }: ContentSectionProps) {
   return (
@@ -47,12 +53,25 @@ export function ContentSection({
       </div>
       {children ?? (
         <>
-          <Textarea className="w-full h-60" placeholder={placeholder} />
+          <Textarea
+            className="w-full h-60"
+            placeholder={placeholder}
+            value={value}
+            onChange={(e) => onValueChange?.(e.target.value)}
+          />
           <Button
-            className="text-[14px] text-white rounded-md px-4 py-2 flex gap-2 w-fit h-fit opacity-50 self-end"
+            className="text-[14px] text-white rounded-md px-4 py-2 flex gap-2 w-fit h-fit self-end"
             onClick={onSubmit}
+            disabled={isLoading}
           >
-            {buttonLabel}
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 animate-spin" size={16} />
+                Generating...
+              </>
+            ) : (
+              buttonLabel
+            )}
           </Button>
         </>
       )}

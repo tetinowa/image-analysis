@@ -3,19 +3,26 @@ import { Header } from "./_components/header";
 import { ContentSection } from "./_components/content-section";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Stars, Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
-import { pipeline } from "@huggingface/transformers";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Chat from "./_components/chat";
+import ReactMarkdown from "react-markdown";
 
 export default function Home() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isModelLoading, setIsModelLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
-  const captionerRef = useRef<any>(null);
+
+  const [ingredientText, setIngredientText] = useState("");
+  const [ingredientLoading, setIngredientLoading] = useState(false);
+  const [ingredientResult, setIngredientResult] = useState<string | null>(null);
+
+  const [creatorPrompt, setCreatorPrompt] = useState("");
+  const [creatorLoading, setCreatorLoading] = useState(false);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -33,27 +40,83 @@ export default function Home() {
     setResult(null);
   };
 
-  const handleGenerate = async () => {
-    if (!imagePreview) return;
+  const handleIngredientSubmit = async () => {
+    if (!ingredientText.trim()) return;
+    setIngredientLoading(true);
+    try {
+      const res = await fetch("/api/ai/ingredients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: ingredientText }),
+      });
+      const data = await res.json();
+      setIngredientResult(data.result);
+    } catch (error) {
+      console.error(error);
+      setIngredientResult("Error identifying ingredients.");
+    } finally {
+      setIngredientLoading(false);
+    }
+  };
+
+  const handleIngredientReset = () => {
+    setIngredientText("");
+    setIngredientResult(null);
+  };
+
+  const handleCreatorSubmit = async () => {
+    if (!creatorPrompt.trim()) return;
+    setCreatorLoading(true);
+    setGeneratedImage(null);
+    try {
+      const res = await fetch("/api/ai/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: creatorPrompt }),
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      setGeneratedImage(url);
+    } catch (error) {
+      console.error(error);
+      setGeneratedImage(null);
+    } finally {
+      setCreatorLoading(false);
+    }
+  };
+
+  const handleCreatorReset = () => {
+    setCreatorPrompt("");
+    setGeneratedImage(null);
+  };
+
+  const handleAnalyze = async () => {
+    if (!selectedFile) return;
     setIsLoading(true);
     try {
-      if (!captionerRef.current) {
-        setIsModelLoading(true);
-        captionerRef.current = await pipeline(
-          "image-to-text",
-          "Xenova/vit-gpt2-image-captioning"
-        );
-        setIsModelLoading(false);
-      }
-      const output = await captionerRef.current(imagePreview);
-      if (Array.isArray(output) && output.length > 0) {
-        const caption = (output[0] as { generated_text: string })
-          .generated_text;
-        setResult(caption);
-      }
+      const reader = new FileReader();
+      const base64 = await new Promise<string>((resolve) => {
+        reader.onload = () => {
+          const result = reader.result as string;
+          resolve(result.split(",")[1]);
+        };
+        reader.readAsDataURL(selectedFile);
+      });
+
+      const res = await fetch(`/api/ai/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image: base64,
+          mimeType: selectedFile.type,
+        }),
+      });
+
+      const data = await res.json();
+      setResult(data.result);
     } catch (error) {
-      console.error("Error generating caption:", error);
-      setResult("Error analyzing image. Please try again.");
+      console.error(error);
+      setResult("Error analyzing image.");
     } finally {
       setIsLoading(false);
     }
@@ -111,18 +174,16 @@ export default function Home() {
                     )}
                     <Button
                       className="w-fit self-end"
-                      onClick={handleGenerate}
+                      onClick={handleAnalyze}
                       disabled={!selectedFile || isLoading}
                     >
                       {isLoading ? (
                         <>
                           <Loader2 className="mr-2 animate-spin" size={16} />
-                          {isModelLoading
-                            ? "Loading model..."
-                            : "Generating..."}
+                          Analyzing...
                         </>
                       ) : (
-                        "Generate"
+                        "Analyze"
                       )}
                     </Button>
                   </div>
@@ -136,7 +197,13 @@ export default function Home() {
                     ? "Here is the result:"
                     : "First, enter your image to recognize ingredients."
                 }
-                children={result}
+                children={
+                  result ? (
+                    <div className="prose prose-sm max-w-none">
+                      <ReactMarkdown>{result}</ReactMarkdown>
+                    </div>
+                  ) : null
+                }
               />
             </TabsContent>
 
@@ -145,26 +212,59 @@ export default function Home() {
                 icon={Stars}
                 title="Ingredient recognition"
                 description="Describe the food, and AI will detect the ingredients."
-                placeholder="Орц тодорхойлох"
+                placeholder="Describe a food dish..."
+                value={ingredientText}
+                onValueChange={setIngredientText}
+                onSubmit={handleIngredientSubmit}
+                onReset={handleIngredientReset}
+                isLoading={ingredientLoading}
+                buttonLabel="Identify"
               />
               <ContentSection
                 icon={FileText}
                 title="Identified ingredients"
-                description="First, enter your text for ingredients to be recognized."
-                placeholder="Upload an image of food to recognize ingredients..."
+                description={
+                  ingredientResult
+                    ? "Here is the result:"
+                    : "First, enter your text for ingredients to be recognized."
+                }
+                children={
+                  ingredientResult ? (
+                    <div className="prose prose-sm max-w-none">
+                      <ReactMarkdown>{ingredientResult}</ReactMarkdown>
+                    </div>
+                  ) : null
+                }
               />
             </TabsContent>
 
-            <TabsContent value="creator">
+            <TabsContent value="creator" className="flex flex-col gap-6">
               <ContentSection
                 icon={Stars}
                 title="Food image creator"
                 description="What food image do you want? Describe it briefly."
-                placeholder="Хоолны тайлбар"
+                placeholder="Describe the food image you want..."
+                value={creatorPrompt}
+                onValueChange={setCreatorPrompt}
+                onSubmit={handleCreatorSubmit}
+                onReset={handleCreatorReset}
+                isLoading={creatorLoading}
               />
+              {generatedImage && (
+                <div className="mt-4">
+                  <img
+                    src={generatedImage}
+                    alt="Generated food"
+                    className="max-h-96 rounded-lg object-contain"
+                  />
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>
+      </div>
+      <div className="flex justify-end items-end">
+        <Chat />
       </div>
     </>
   );
