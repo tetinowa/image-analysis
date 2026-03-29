@@ -51,7 +51,7 @@ export function ContentSection({
           {description}
         </p>
       </div>
-      {children ?? (
+      {children !== undefined ? children : (
         <>
           <Textarea
             className="w-full h-60"

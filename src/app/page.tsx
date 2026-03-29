@@ -50,6 +50,7 @@ export default function Home() {
         body: JSON.stringify({ description: ingredientText }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to identify ingredients");
       setIngredientResult(data.result);
     } catch (error) {
       console.error(error);
@@ -74,6 +75,10 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: creatorPrompt }),
       });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Failed to generate image");
+      }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       setGeneratedImage(url);
@@ -113,6 +118,7 @@ export default function Home() {
       });
 
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to analyze image");
       setResult(data.result);
     } catch (error) {
       console.error(error);
