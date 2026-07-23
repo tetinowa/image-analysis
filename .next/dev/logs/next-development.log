@@ -3,3 +3,21 @@
 [00:02:39.254] Browser ERROR   {}
 [00:07:22.519] Server  ERROR   Ingredients error: RoutingError: Cannot select auto-router when using non-Hugging Face API key.
 [00:07:23.253] Browser ERROR   {}
+[00:17:30.050] Server  ERROR   Generate image error: InputError: We have not been able to find inference provider information for model black-forest-labs/FLUX.1-schnell.
+[00:17:30.252] Browser ERROR   {}
+[00:18:36.206] Server  ERROR   Generate image error: InputError: We have not been able to find inference provider information for model black-forest-labs/FLUX.1-schnell.
+[00:18:37.252] Browser ERROR   {}
+[00:20:29.501] Server  LOG     Auto selected provider: "nscale"
+[00:20:30.057] Server  ERROR   Generate image error: ProviderApiError: Failed to perform inference: an HTTP error occurred when requesting the provider
+[00:20:30.252] Browser ERROR   {}
+[00:48:15.543] Browser ERROR   {}
+[00:48:27.275] Server  ERROR   Ingredients error: RoutingError: Cannot select auto-router when using non-Hugging Face API key.
+[00:48:27.378] Browser ERROR   {}
+[00:48:38.659] Browser ERROR   {}
+[00:52:54.922] Browser ERROR   {}
+[00:53:02.194] Browser ERROR   {}
+[00:53:03.007] Browser ERROR   {}
+[00:53:03.206] Browser ERROR   {}
+[00:53:03.390] Browser ERROR   {}
+[00:59:18.742] Browser ERROR   {}
+[00:59:19.572] Browser ERROR   {}

@@ -1,4 +1,6 @@
 {
+  "/api/ai/analyze/route": "app/api/ai/analyze/route.js",
+  "/api/ai/generate-image/route": "app/api/ai/generate-image/route.js",
   "/api/ai/ingredients/route": "app/api/ai/ingredients/route.js",
   "/page": "app/page.js"
 }

@@ -1,24 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
-import { InferenceClient } from "@huggingface/inference";
+import { GoogleGenAI } from "@google/genai";
 import { toApiError } from "../_lib/errors";
-
-const client = new InferenceClient(process.env.HF_ACCESS_TOKEN);
 
 export async function POST(req: NextRequest) {
   try {
     const { prompt } = await req.json();
 
-    const result = await client.textToImage({
-      model: "black-forest-labs/FLUX.1-schnell",
-      inputs: `Professional food photography of ${prompt}`,
-      provider: "hf-inference",
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "The AI key is missing or wrong. Please check the API key." },
+        { status: 401 }
+      );
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash-image",
+      contents: `Professional food photography of ${prompt}`,
+      config: {
+        responseModalities: ["IMAGE", "TEXT"],
+      },
     });
 
-    const blob = result as unknown as Blob;
-    const arrayBuffer = await blob.arrayBuffer();
+    const parts = response.candidates?.[0]?.content?.parts ?? [];
+    const imageData = parts.find((part) => part.inlineData?.data)?.inlineData;
 
-    return new NextResponse(arrayBuffer, {
-      headers: { "Content-Type": "image/jpeg" },
+    if (!imageData?.data) {
+      return NextResponse.json(
+        { error: "Could not create the image. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    return new NextResponse(Buffer.from(imageData.data, "base64"), {
+      headers: { "Content-Type": imageData.mimeType || "image/png" },
     });
   } catch (error) {
     console.error("Generate image error:", error);

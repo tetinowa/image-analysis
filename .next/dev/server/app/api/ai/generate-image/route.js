@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/ai/generate-image/route.js")
+R.c("server/chunks/[root-of-the-server]__a28fd876._.js")
+R.c("server/chunks/a0837_next_1a9b292f._.js")
+R.c("server/chunks/5f1b4_google-auth-library_c12e6042._.js")
+R.c("server/chunks/8504c_ws_833da73f._.js")
+R.c("server/chunks/dee55_@google_genai_dist_node_index_mjs_644afc58._.js")
+R.c("server/chunks/node_modules__pnpm_f0abd3d7._.js")
+R.c("server/chunks/[root-of-the-server]__8d818fe2._.js")
+R.c("server/chunks/_next-internal_server_app_api_ai_generate-image_route_actions_c85feafc.js")
+R.m("[project]/node_modules/.pnpm/next@16.1.6_@babel+core@7.29.7_babel-plugin-react-compiler@1.0.0_react-dom@19.2.3_react@19.2.3__react@19.2.3/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/ai/generate-image/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)")
+module.exports=R.m("[project]/node_modules/.pnpm/next@16.1.6_@babel+core@7.29.7_babel-plugin-react-compiler@1.0.0_react-dom@19.2.3_react@19.2.3__react@19.2.3/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/ai/generate-image/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)").exports

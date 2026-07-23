@@ -64,6 +64,12 @@ function toApiError(error, fallback) {
             message: "The AI key is missing or wrong. Please check the API key."
         };
     }
+    if (has("inference provider", "not supported", "supported for provider", "not available", "unavailable", "does not exist")) {
+        return {
+            status: 502,
+            message: "This AI model is not available on the free plan right now. You may need a paid plan or a different model."
+        };
+    }
     if (has("fetch failed", "network", "timeout", "timed out", "enotfound", "econnrefused", "socket")) {
         return {
             status: 503,
