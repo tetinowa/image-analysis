@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { InferenceClient } from "@huggingface/inference";
+import { toApiError } from "../_lib/errors";
 
 const client = new InferenceClient(process.env.HF_ACCESS_TOKEN);
 
@@ -21,9 +22,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Generate image error:", error);
-    return NextResponse.json(
-      { error: "Failed to generate image" },
-      { status: 500 }
+    const { status, message } = toApiError(
+      error,
+      "Could not create the image. Please try again."
     );
+    return NextResponse.json({ error: message }, { status });
   }
 }

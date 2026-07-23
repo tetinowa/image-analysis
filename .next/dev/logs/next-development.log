@@ -1,0 +1,5 @@
+[00:00:01.894] Server  LOG     ✓ Ready in 1719ms
+[00:02:38.505] Server  ERROR   Ingredients error: RoutingError: Cannot select auto-router when using non-Hugging Face API key.
+[00:02:39.254] Browser ERROR   {}
+[00:07:22.519] Server  ERROR   Ingredients error: RoutingError: Cannot select auto-router when using non-Hugging Face API key.
+[00:07:23.253] Browser ERROR   {}

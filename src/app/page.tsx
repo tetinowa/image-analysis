@@ -15,14 +15,17 @@ export default function Home() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
 
   const [ingredientText, setIngredientText] = useState("");
   const [ingredientLoading, setIngredientLoading] = useState(false);
   const [ingredientResult, setIngredientResult] = useState<string | null>(null);
+  const [ingredientError, setIngredientError] = useState<string | null>(null);
 
   const [creatorPrompt, setCreatorPrompt] = useState("");
   const [creatorLoading, setCreatorLoading] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [creatorError, setCreatorError] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -38,11 +41,13 @@ export default function Home() {
     setSelectedFile(null);
     setImagePreview(null);
     setResult(null);
+    setAnalyzeError(null);
   };
 
   const handleIngredientSubmit = async () => {
     if (!ingredientText.trim()) return;
     setIngredientLoading(true);
+    setIngredientError(null);
     try {
       const res = await fetch("/api/ai/ingredients", {
         method: "POST",
@@ -54,7 +59,9 @@ export default function Home() {
       setIngredientResult(data.result);
     } catch (error) {
       console.error(error);
-      setIngredientResult("Error identifying ingredients.");
+      setIngredientError(
+        error instanceof Error ? error.message : "Failed to identify ingredients."
+      );
     } finally {
       setIngredientLoading(false);
     }
@@ -63,11 +70,13 @@ export default function Home() {
   const handleIngredientReset = () => {
     setIngredientText("");
     setIngredientResult(null);
+    setIngredientError(null);
   };
 
   const handleCreatorSubmit = async () => {
     if (!creatorPrompt.trim()) return;
     setCreatorLoading(true);
+    setCreatorError(null);
     setGeneratedImage(null);
     try {
       const res = await fetch("/api/ai/generate-image", {
@@ -84,7 +93,9 @@ export default function Home() {
       setGeneratedImage(url);
     } catch (error) {
       console.error(error);
-      setGeneratedImage(null);
+      setCreatorError(
+        error instanceof Error ? error.message : "Failed to generate image."
+      );
     } finally {
       setCreatorLoading(false);
     }
@@ -93,11 +104,13 @@ export default function Home() {
   const handleCreatorReset = () => {
     setCreatorPrompt("");
     setGeneratedImage(null);
+    setCreatorError(null);
   };
 
   const handleAnalyze = async () => {
     if (!selectedFile) return;
     setIsLoading(true);
+    setAnalyzeError(null);
     try {
       const reader = new FileReader();
       const base64 = await new Promise<string>((resolve) => {
@@ -122,7 +135,9 @@ export default function Home() {
       setResult(data.result);
     } catch (error) {
       console.error(error);
-      setResult("Error analyzing image.");
+      setAnalyzeError(
+        error instanceof Error ? error.message : "Failed to analyze image."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -147,6 +162,7 @@ export default function Home() {
                 title="Image analysis"
                 description="Upload a food photo, and AI will detect the ingredients."
                 onReset={handleReset}
+                error={analyzeError}
                 children={
                   <div className="flex flex-col gap-4">
                     <div className="border px-3 py-2 rounded-md border-[#E4e4E7] flex gap-2 items-center">
@@ -224,6 +240,7 @@ export default function Home() {
                 onSubmit={handleIngredientSubmit}
                 onReset={handleIngredientReset}
                 isLoading={ingredientLoading}
+                error={ingredientError}
                 buttonLabel="Identify"
               />
               <ContentSection
@@ -255,6 +272,7 @@ export default function Home() {
                 onSubmit={handleCreatorSubmit}
                 onReset={handleCreatorReset}
                 isLoading={creatorLoading}
+                error={creatorError}
               />
               {generatedImage && (
                 <div className="mt-4">

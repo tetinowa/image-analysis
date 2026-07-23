@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { InferenceClient } from "@huggingface/inference";
+import { toApiError } from "../_lib/errors";
 
 const client = new InferenceClient(process.env.HF_ACCESS_TOKEN);
 
@@ -28,9 +29,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Ingredients error:", error);
-    return NextResponse.json(
-      { error: "Failed to identify ingredients" },
-      { status: 500 }
+    const { status, message } = toApiError(
+      error,
+      "Could not find the ingredients. Please try again."
     );
+    return NextResponse.json({ error: message }, { status });
   }
 }

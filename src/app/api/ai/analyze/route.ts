@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { toApiError } from "../_lib/errors";
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,8 +9,8 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: "GEMINI_API_KEY is not configured" },
-        { status: 500 }
+        { error: "The AI key is missing or wrong. Please check the API key." },
+        { status: 401 }
       );
     }
 
@@ -42,9 +43,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: unknown) {
     console.error("Analyze error:", error);
-    return NextResponse.json(
-      { error: "Failed to analyze image" },
-      { status: 500 }
+    const { status, message } = toApiError(
+      error,
+      "Could not read the image. Please try again."
     );
+    return NextResponse.json({ error: message }, { status });
   }
 }

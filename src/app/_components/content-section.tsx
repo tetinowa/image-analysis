@@ -13,6 +13,7 @@ interface ContentSectionProps {
   value?: string;
   onValueChange?: (value: string) => void;
   isLoading?: boolean;
+  error?: string | null;
   children?: React.ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function ContentSection({
   value,
   onValueChange,
   isLoading,
+  error,
   children,
 }: ContentSectionProps) {
   return (
@@ -75,6 +77,11 @@ export function ContentSection({
           </Button>
         </>
       )}
+      {error ? (
+        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
